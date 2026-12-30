@@ -1,0 +1,77 @@
+name: Versioned RU release
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Version tag for this release
+        required: true
+        default: v1.0.1-ru
+        type: string
+
+permissions:
+  contents: write
+
+concurrency:
+  group: versioned-ru-release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: windows-2025-vs2026
+    env:
+      RELEASE_VERSION: ${{ inputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Validate version and check for existing release
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if ($env:RELEASE_VERSION -notmatch '^v[0-9]+\.[0-9]+\.[0-9]+-ru(?:\.[0-9]+)?$') {
+            throw "Expected a tag such as v1.0.1-ru or v1.0.1-ru.2"
+          }
+          gh release view $env:RELEASE_VERSION --repo $env:GITHUB_REPOSITORY *> $null
+          if ($LASTEXITCODE -eq 0) {
+            throw "Release already exists. Choose a new version instead of overwriting it."
+          }
+
+      - name: Build Release x64
+        shell: pwsh
+        run: |
+          $vswhere = "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe"
+          $msbuild = & $vswhere -latest -requires Microsoft.Component.MSBuild -find 'MSBuild\**\Bin\MSBuild.exe' | Select-Object -First 1
+          if (-not $msbuild) { throw "MSBuild was not found" }
+          & $msbuild akebi-silver.sln /p:Configuration=Release /p:Platform=x64 /m /v:m /nologo
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Package localized build
+        shell: pwsh
+        run: |
+          $dll = 'bin\Release-x64\akebi-silver.dll'
+          if (!(Test-Path -LiteralPath $dll -PathType Leaf)) { throw "Build DLL not found" }
+          New-Item -ItemType Directory -Path 'release-package' | Out-Null
+          Copy-Item -LiteralPath $dll -Destination 'release-package\akebi-silver.dll'
+          Copy-Item -LiteralPath 'LICENSE' -Destination 'release-package\LICENSE'
+          Copy-Item -LiteralPath 'README-RU.md' -Destination 'release-package\README-RU.md'
+          $zip = "Akebi-Silver-$($env:RELEASE_VERSION).zip"
+          Compress-Archive -Path 'release-package\*' -DestinationPath $zip
+          Add-Type -AssemblyName System.IO.Compression.FileSystem
+          $a = [IO.Compression.ZipFile]::OpenRead((Resolve-Path -LiteralPath $zip).Path)
+          try {
+            $names = @($a.Entries | ForEach-Object FullName)
+            foreach ($required in @('akebi-silver.dll','LICENSE','README-RU.md')) {
+              if ($required -notin $names) { throw "Missing archive entry: $required" }
+            }
+          } finally { $a.Dispose() }
+
+      - name: Publish versioned ZIP release
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $zip = "Akebi-Silver-$($env:RELEASE_VERSION).zip"
+          if (!(Test-Path -LiteralPath $zip -PathType Leaf)) { throw "Release ZIP not found" }
+          gh release create $env:RELEASE_VERSION $zip --repo $env:GITHUB_REPOSITORY --target $env:GITHUB_SHA --title $env:RELEASE_VERSION --notes-file RELEASE-NOTES-RU.md --latest
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }

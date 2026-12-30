@@ -1,4 +1,5 @@
 #include "pch.h"
+#include "core/ui/localization.h"
 
 #include "core/core.h"
 
@@ -76,7 +77,7 @@ namespace core
 
         ui::notify::push(
             ui::notify::Type::success,
-            std::format("Loaded. Press {} to toggle the menu.", settings::menuKey().toString()));
+            ui::localization::format("Loaded. Press {} to toggle the menu.", settings::menuKey().toString()));
         ui::menu::setOpen(true);
         LOG_INFO("Core initialized");
         return true;

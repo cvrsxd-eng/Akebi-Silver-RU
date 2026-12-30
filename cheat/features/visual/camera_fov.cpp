@@ -1,4 +1,5 @@
 #include "pch.h"
+#include "core/ui/localization.h"
 
 #include "cheat/features/visual/camera_fov.h"
 
@@ -34,7 +35,7 @@ namespace cheat::features
 
     std::string CameraFov::statusText() const
     {
-        return std::format("Camera FOV {:+.0f}", m_offset.get());
+        return core::ui::localization::format("Camera FOV {:+.0f}", m_offset.get());
     }
 
     void CameraFov::onTick(float)

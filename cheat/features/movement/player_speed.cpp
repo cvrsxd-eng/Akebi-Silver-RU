@@ -1,4 +1,5 @@
 #include "pch.h"
+#include "core/ui/localization.h"
 
 #include "cheat/features/movement/player_speed.h"
 
@@ -57,7 +58,7 @@ namespace cheat::features
 
     std::string PlayerSpeed::statusText() const
     {
-        return std::format("Player Speed {:.2f}x", m_multiplier.get());
+        return core::ui::localization::format("Player Speed {:.2f}x", m_multiplier.get());
     }
 
     void PlayerSpeed::onTick(float)

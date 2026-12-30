@@ -1,4 +1,5 @@
 #include "pch.h"
+#include "core/ui/localization.h"
 
 #include "cheat/features/world/auto_loot.h"
 
@@ -144,12 +145,12 @@ namespace cheat::features
     void AutoLoot::drawMenu()
     {
         core::ui::toggle("Chests", m_chests);
-        ImGui::SetItemTooltip("Includes postboxes. Combination safes belong to Auto Puzzle.");
+        ImGui::SetItemTooltip(core::ui::localization::tr("Includes postboxes. Combination safes belong to Auto Puzzle."));
         core::ui::toggle("Crates and packages", m_crates);
         core::ui::toggle("Food and gifts", m_food);
         core::ui::toggle("Materials", m_materials);
         core::ui::toggle("Collectibles", m_collectibles);
-        ImGui::SetItemTooltip("Records, paintings and the like. Books and letters stay manual.");
+        ImGui::SetItemTooltip(core::ui::localization::tr("Records, paintings and the like. Books and letters stay manual."));
         core::ui::toggle("Loot drops", m_drops);
     }
 

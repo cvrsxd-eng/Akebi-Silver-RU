@@ -1,4 +1,5 @@
 #include "pch.h"
+#include "core/ui/localization.h"
 
 #include "core/settings.h"
 
@@ -38,13 +39,15 @@ namespace core::settings
 
             void drawMenu() override
             {
+                static constexpr std::array<const char*, 2> languages{"English", "Русский"};
+                ui::combo("Language", m_language, languages);
                 ui::hotkey("Menu key", m_menuKey);
                 // ui::hotkey("Unload key", m_unloadKey);
                 ui::toggle("Block game input", m_blockInput);
                 if (ui::toggle("Show console", m_console)) log::setConsoleVisible(m_console);
                 ImGui::Separator();
                 ui::toggle("Lock menu position and size", m_lockMenu);
-                if (ImGui::Button(ICON_FA_ROTATE_LEFT "  Reset menu window", {-FLT_MIN, 0}))
+                if (ImGui::Button(core::ui::localization::label(ICON_FA_ROTATE_LEFT "  Reset menu window").c_str(), {-FLT_MIN, 0}))
                     ui::menu::resetWindow();
             }
 
@@ -52,6 +55,7 @@ namespace core::settings
                 configPath("menu_key"), {.vk = VK_INSERT}, [] { ui::menu::toggle(); }};
             // No unload shortcut for the manually mapped build.
             // HotkeyField m_unloadKey{configPath("unload_key"), {}, [] { requestUnload(); }};
+            Field<int> m_language{configPath("language"), 1};
             Field<bool> m_blockInput{configPath("block_input"), true};
             Field<bool> m_lockMenu{configPath("lock_menu"), false};
             Field<bool> m_notifications{configPath("notifications"), true};
@@ -75,8 +79,8 @@ namespace core::settings
                 if (ui::accentButton(ICON_FA_ARROWS_UP_DOWN_LEFT_RIGHT "  Edit layout"))
                     ui::overlay::edit();
                 ImGui::SameLine();
-                if (ImGui::Button(ICON_FA_ROTATE_LEFT "  Reset positions")) m_positions.set({});
-                ImGui::SetItemTooltip("Return all three overlays to their default corners.");
+                if (ImGui::Button(core::ui::localization::label(ICON_FA_ROTATE_LEFT "  Reset positions").c_str())) m_positions.set({});
+                ImGui::SetItemTooltip(core::ui::localization::tr("Return all three overlays to their default corners."));
                 ImGui::Separator();
                 ui::toggle("Active feature list", m_status);
                 ui::toggle("FPS counter", m_fps);
@@ -88,7 +92,7 @@ namespace core::settings
                 {
                     ui::sliderInt("Notification text", m_toastSize, 16, 28, "%d px");
                     ui::sliderInt("Duration", m_duration, 2, 12, "%d s");
-                    if (ImGui::Button(ICON_FA_BELL "  Preview notification", {-FLT_MIN, 0}))
+                    if (ImGui::Button(core::ui::localization::label(ICON_FA_BELL "  Preview notification").c_str(), {-FLT_MIN, 0}))
                         ui::notify::push(ui::notify::Type::success, "Notification preview");
                 }
             }
@@ -126,7 +130,7 @@ namespace core::settings
                         {
                             if (config::loadProfile(name))
                                 ui::notify::push(ui::notify::Type::success,
-                                                 std::format("Profile '{}' loaded", name));
+                                                 core::ui::localization::format("Profile '{}' loaded", name));
                             else
                                 ui::notify::push(
                                     ui::notify::Type::error,
@@ -138,9 +142,9 @@ namespace core::settings
 
                 if (config::changedOnDisk())
                 {
-                    ImGui::TextWrapped("Autosave paused. Reload the file to discard local changes, "
-                                       "or save under a new name.");
-                    if (ImGui::Button("Reload profile from disk"))
+                    ImGui::TextWrapped(core::ui::localization::tr("Autosave paused. Reload the file to discard local changes, "
+                                       "or save under a new name."));
+                    if (ImGui::Button(core::ui::localization::label("Reload profile from disk").c_str()))
                     {
                         if (config::reloadProfile())
                             ui::notify::push(ui::notify::Type::success, "Profile reloaded");
@@ -149,18 +153,18 @@ namespace core::settings
                                              "Missing or invalid profile. Local settings kept.");
                     }
                 }
-                const float buttonWidth = ImGui::CalcTextSize(ICON_FA_FLOPPY_DISK "  Save as").x +
+                const float buttonWidth = ImGui::CalcTextSize(core::ui::localization::tr(ICON_FA_FLOPPY_DISK "  Save as")).x +
                                           ImGui::GetStyle().FramePadding.x * 2.0f;
                 ImGui::SetNextItemWidth(ImGui::GetContentRegionAvail().x - buttonWidth -
                                         ImGui::GetStyle().ItemSpacing.x);
-                ImGui::InputTextWithHint("##name", "New profile name", &m_newName);
+                ImGui::InputTextWithHint("##name", core::ui::localization::tr("New profile name"), &m_newName);
                 ImGui::SameLine();
-                if (ImGui::Button(ICON_FA_FLOPPY_DISK "  Save as"))
+                if (ImGui::Button(core::ui::localization::label(ICON_FA_FLOPPY_DISK "  Save as").c_str()))
                 {
                     if (config::saveProfileAs(m_newName))
                     {
                         ui::notify::push(ui::notify::Type::success,
-                                         std::format("Profile '{}' saved", m_newName));
+                                         core::ui::localization::format("Profile '{}' saved", m_newName));
                         m_newName.clear();
                     }
                     else
@@ -192,6 +196,11 @@ namespace core::settings
     Hotkey menuKey()
     {
         return g_general ? g_general->m_menuKey.key().get() : Hotkey{};
+    }
+
+    bool russianLanguage()
+    {
+        return !g_general || g_general->m_language.get() != 0;
     }
 
     bool blockInput()

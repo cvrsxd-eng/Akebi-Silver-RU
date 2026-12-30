@@ -1,4 +1,5 @@
 #include "pch.h"
+#include "core/ui/localization.h"
 
 #include "cheat/features/visual/fps_unlock.h"
 
@@ -45,7 +46,7 @@ namespace cheat::features
     std::string FpsUnlock::statusText() const
     {
         const int limit = m_limit;
-        return limit == 0 ? "FPS unlimited" : std::format("FPS {}", limit);
+        return limit == 0 ? core::ui::localization::tr("FPS unlimited") : std::format("FPS {}", limit);
     }
 
     void FpsUnlock::onTick(float)

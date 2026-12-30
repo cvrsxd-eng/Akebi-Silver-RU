@@ -1,4 +1,5 @@
 #include "pch.h"
+#include "core/ui/localization.h"
 
 #include "cheat/features/movement/teleport.h"
 
@@ -125,9 +126,9 @@ namespace cheat::features
         const auto map = m_map.load();
         if (core::config::changedOnDisk())
         {
-            ImGui::TextWrapped("Profile file changed. Autosave and routes are paused. Reload "
-                               "discards unsaved changes to the entire profile.");
-            if (ImGui::Button("Reload profile"))
+            ImGui::TextWrapped(core::ui::localization::tr("Profile file changed. Autosave and routes are paused. Reload "
+                               "discards unsaved changes to the entire profile."));
+            if (ImGui::Button(core::ui::localization::label("Reload profile").c_str()))
             {
                 if (!core::config::reloadProfile())
                     core::ui::notify::push(core::ui::notify::Type::error,
@@ -136,16 +137,16 @@ namespace cheat::features
             }
         }
         if (map > 0)
-            ImGui::TextDisabled("Map %lld", static_cast<long long>(map));
+            ImGui::TextDisabled(core::ui::localization::tr("Map %lld"), static_cast<long long>(map));
         else
-            ImGui::TextDisabled("Waiting for map");
+            ImGui::TextDisabled(core::ui::localization::tr("Waiting for map"));
         ImGui::SameLine();
-        ImGui::Checkbox("Show other maps", &m_allMaps);
+        ImGui::Checkbox(core::ui::localization::label("Show other maps").c_str(), &m_allMaps);
 
         constexpr const char* saveLabel = ICON_FA_LOCATION_DOT "  Save";
-        ImGui::SetNextItemWidth(ImGui::GetContentRegionAvail().x - iconButtonWidth(saveLabel) -
+        ImGui::SetNextItemWidth(ImGui::GetContentRegionAvail().x - iconButtonWidth(core::ui::localization::tr(saveLabel)) -
                                 style.ItemSpacing.x);
-        ImGui::InputTextWithHint("##name", "Position name", &m_nameInput);
+        ImGui::InputTextWithHint("##name", core::ui::localization::tr("Position name"), &m_nameInput);
         ImGui::SameLine();
         ImGui::BeginDisabled(!map);
         if (core::ui::accentButton(saveLabel))
@@ -158,12 +159,12 @@ namespace cheat::features
         }
         ImGui::EndDisabled();
 
-        if (positions.empty()) ImGui::TextDisabled("No saved positions");
+        if (positions.empty()) ImGui::TextDisabled(core::ui::localization::tr("No saved positions"));
 
         if (!positions.empty())
         {
             ImGui::SetNextItemWidth(-FLT_MIN);
-            ImGui::InputTextWithHint("##filter", "Search saved positions", &m_filter);
+            ImGui::InputTextWithHint("##filter", core::ui::localization::tr("Search saved positions"), &m_filter);
         }
         const float buttonsWidth = iconButtonWidth(ICON_FA_COPY) + style.ItemSpacing.x +
                                    iconButtonWidth(ICON_FA_LOCATION_ARROW) +
@@ -197,7 +198,7 @@ namespace cheat::features
             else
                 ImGui::TextDisabled("%s", position.name.c_str());
             ImGui::PopClipRect();
-            ImGui::SetItemTooltip("%s\nMap %lld   %.0f, %.0f, %.0f",
+            ImGui::SetItemTooltip(core::ui::localization::tr("%s\nMap %lld   %.0f, %.0f, %.0f"),
                                   position.name.c_str(),
                                   static_cast<long long>(position.mapId),
                                   position.location[0],
@@ -210,7 +211,7 @@ namespace cheat::features
                                                     position.location[1],
                                                     position.location[2])
                                             .c_str());
-            ImGui::SetItemTooltip("Copy coordinates");
+            ImGui::SetItemTooltip(core::ui::localization::tr("Copy coordinates"));
             ImGui::SameLine();
             ImGui::BeginDisabled(!local);
             if (ImGui::Button(ICON_FA_LOCATION_ARROW))
@@ -220,7 +221,7 @@ namespace cheat::features
                         if (std::ranges::count(m_positions.get(), position)) request(position);
                     });
             ImGui::EndDisabled();
-            ImGui::SetItemTooltip("%s", local ? "Teleport" : "Saved on another map");
+            ImGui::SetItemTooltip("%s", core::ui::localization::tr(local ? "Teleport" : "Saved on another map"));
             ImGui::SameLine();
             if (ImGui::Button(ICON_FA_ELLIPSIS))
             {
@@ -228,7 +229,7 @@ namespace cheat::features
                 m_rename = position.name;
                 ImGui::OpenPopup("position");
             }
-            ImGui::SetItemTooltip("Edit route or delete");
+            ImGui::SetItemTooltip(core::ui::localization::tr("Edit route or delete"));
             if (ImGui::BeginPopup("position"))
             {
                 if (!m_selected || *m_selected != position)
@@ -237,7 +238,7 @@ namespace cheat::features
                 {
                     ImGui::SetNextItemWidth(170.0f);
                     ImGui::InputText("##rename", &m_rename);
-                    if (ImGui::MenuItem("Rename",
+                    if (ImGui::MenuItem(core::ui::localization::label("Rename").c_str(),
                                         nullptr,
                                         false,
                                         !m_rename.empty() && m_rename != position.name))
@@ -252,15 +253,15 @@ namespace cheat::features
                                 m_positions.set(std::move(saved));
                             });
                     }
-                    if (ImGui::MenuItem("Load coordinates", nullptr, false, local))
+                    if (ImGui::MenuItem(core::ui::localization::label("Load coordinates").c_str(), nullptr, false, local))
                         m_coordinates = position.location;
-                    if (ImGui::MenuItem("Move earlier", nullptr, false, local))
+                    if (ImGui::MenuItem(core::ui::localization::label("Move earlier").c_str(), nullptr, false, local))
                         core::features::post([this, i, position] { edit(i, position, -1); });
-                    if (ImGui::MenuItem("Move later", nullptr, false, local))
+                    if (ImGui::MenuItem(core::ui::localization::label("Move later").c_str(), nullptr, false, local))
                         core::features::post([this, i, position] { edit(i, position, 1); });
-                    if (ImGui::BeginMenu("Delete"))
+                    if (ImGui::BeginMenu(core::ui::localization::label("Delete").c_str()))
                     {
-                        if (ImGui::MenuItem("Confirm delete"))
+                        if (ImGui::MenuItem(core::ui::localization::label("Confirm delete").c_str()))
                             core::features::post([this, i, position] { edit(i, position, 0); });
                         ImGui::EndMenu();
                     }
@@ -270,10 +271,10 @@ namespace cheat::features
             ImGui::PopID();
         }
 
-        if (!matched && !positions.empty()) ImGui::TextDisabled("No matching positions");
+        if (!matched && !positions.empty()) ImGui::TextDisabled(core::ui::localization::tr("No matching positions"));
 
         constexpr const char* goLabel = ICON_FA_LOCATION_ARROW "  Go";
-        ImGui::SetNextItemWidth(ImGui::GetContentRegionAvail().x - iconButtonWidth(goLabel) -
+        ImGui::SetNextItemWidth(ImGui::GetContentRegionAvail().x - iconButtonWidth(core::ui::localization::tr(goLabel)) -
                                 style.ItemSpacing.x);
         ImGui::InputScalarN("##coordinates",
                             ImGuiDataType_Double,
@@ -282,14 +283,14 @@ namespace cheat::features
                             nullptr,
                             nullptr,
                             "%.0f");
-        ImGui::SetItemTooltip("X, Y, Z on the current map");
+        ImGui::SetItemTooltip(core::ui::localization::tr("X, Y, Z on the current map"));
         ImGui::SameLine();
-        if (ImGui::Button(goLabel))
+        if (ImGui::Button(core::ui::localization::label(goLabel).c_str()))
             core::features::post([this, at = m_coordinates]
                                  { teleportTo({at[0], at[1], at[2]}, "Coordinates"); });
 
         ImGui::BeginDisabled(!m_hasUndo);
-        if (ImGui::Button(ICON_FA_ROTATE_LEFT "  Undo last teleport", {-FLT_MIN, 0.0f}))
+        if (ImGui::Button(core::ui::localization::label(ICON_FA_ROTATE_LEFT "  Undo last teleport").c_str(), {-FLT_MIN, 0.0f}))
         {
             core::features::post(
                 [this]

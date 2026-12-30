@@ -1,4 +1,5 @@
 #include "pch.h"
+#include "core/ui/localization.h"
 
 #include "cheat/features/combat/enemy_vacuum.h"
 
@@ -62,7 +63,7 @@ namespace cheat::features
 
     std::string EnemyVacuum::statusText() const
     {
-        return std::format("Vacuum {:.0f} m", m_range.get());
+        return core::ui::localization::format("Vacuum {:.0f} m", m_range.get());
     }
 
     void EnemyVacuum::onTick(float)

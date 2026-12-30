@@ -1,4 +1,5 @@
 #include "pch.h"
+#include "core/ui/localization.h"
 
 #include "cheat/features/combat/kill_aura.h"
 
@@ -55,8 +56,8 @@ namespace cheat::features
 
     std::string KillAura::statusText() const
     {
-        return std::format(
-            "{} Aura {:.0f} m", m_mode.get() == stunMode ? "Stun" : "Kill", m_radius.get());
+        return core::ui::localization::format(
+            m_mode.get() == stunMode ? "Stun Aura {:.0f} m" : "Kill Aura {:.0f} m", m_radius.get());
     }
 
     void KillAura::onTick(float)

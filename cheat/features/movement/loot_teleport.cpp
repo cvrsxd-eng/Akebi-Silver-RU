@@ -1,4 +1,5 @@
 #include "pch.h"
+#include "core/ui/localization.h"
 
 #include "cheat/features/movement/loot_teleport.h"
 
@@ -65,7 +66,7 @@ namespace cheat::features
             if (core::ui::actionButton(target.label, target.key)) request(target.category);
         }
         ImGui::Spacing();
-        ImGui::TextDisabled("%d visited this session", static_cast<int>(m_visitedCount.load()));
+        ImGui::TextDisabled(core::ui::localization::tr("%d visited this session"), static_cast<int>(m_visitedCount.load()));
         if (core::ui::accentButton(ICON_FA_ROTATE_LEFT "  Forget visited"))
         {
             core::features::post(

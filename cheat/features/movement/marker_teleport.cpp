@@ -1,4 +1,5 @@
 #include "pch.h"
+#include "core/ui/localization.h"
 
 #include "cheat/features/movement/marker_teleport.h"
 
@@ -44,7 +45,7 @@ namespace cheat::features
         if (core::ui::actionButton(ICON_FA_LOCATION_ARROW "  Teleport to tracked quest",
                                    m_questKey))
             goToQuest();
-        if (ImGui::Button(ICON_FA_ROTATE "  List markers", {-FLT_MIN, 0.0f}))
+        if (ImGui::Button(core::ui::localization::label(ICON_FA_ROTATE "  List markers").c_str(), {-FLT_MIN, 0.0f}))
             core::features::post([this] { refresh(); });
 
         const std::scoped_lock lock(m_mutex);
@@ -72,7 +73,7 @@ namespace cheat::features
                         goTo(*it);
                     });
             ImGui::SameLine();
-            ImGui::Text("%s  %.0f m", marker.type.c_str(), marker.meters);
+            ImGui::Text(core::ui::localization::tr("%s  %.0f m"), marker.type.c_str(), marker.meters);
             ImGui::PopID();
         }
     }

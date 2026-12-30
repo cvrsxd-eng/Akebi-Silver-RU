@@ -1,4 +1,5 @@
 #include "pch.h"
+#include "core/ui/localization.h"
 
 #include "cheat/features/combat/damage_multiplier.h"
 
@@ -45,7 +46,7 @@ namespace cheat::features
 
     std::string DamageMultiplier::statusText() const
     {
-        return std::format("Damage {:.1f}x", m_multiplier.get());
+        return core::ui::localization::format("Damage {:.1f}x", m_multiplier.get());
     }
 
     void DamageMultiplier::onEnable()

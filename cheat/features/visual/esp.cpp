@@ -1,4 +1,5 @@
 #include "pch.h"
+#include "core/ui/localization.h"
 
 #include "cheat/features/visual/esp.h"
 
@@ -249,12 +250,12 @@ namespace cheat::features
                                   (wide ? ImGuiTableFlags_BordersInnerV : 0)))
         {
             ImGui::TableNextColumn();
-            ImGui::SeparatorText("World filters");
+            ImGui::SeparatorText(core::ui::localization::tr("World filters"));
             const bool showClear = m_filter.IsActive();
             ImGui::SetNextItemWidth(
                 showClear ? -ImGui::GetFrameHeight() - ImGui::GetStyle().ItemSpacing.x : -FLT_MIN);
             ImGui::InputTextWithHint("##filter",
-                                     "Filter categories",
+                                     core::ui::localization::tr("Filter categories"),
                                      m_filter.InputBuf,
                                      IM_ARRAYSIZE(m_filter.InputBuf));
             if (ImGui::IsItemEdited()) m_filter.Build();
@@ -262,21 +263,21 @@ namespace cheat::features
             {
                 ImGui::SameLine();
                 if (ImGui::Button("x##clear", {ImGui::GetFrameHeight(), 0})) m_filter.Clear();
-                ImGui::SetItemTooltip("Clear filter");
+                ImGui::SetItemTooltip(core::ui::localization::tr("Clear filter"));
             }
             bool found = false;
             for (CategorySetting& category : m_categories)
             {
-                if (!m_filter.PassFilter(category.label)) continue;
+                if (!m_filter.PassFilter(core::ui::localization::tr(category.label))) continue;
                 categoryRow(category);
                 found = true;
             }
-            if (!found) ImGui::TextDisabled("No matching categories");
+            if (!found) ImGui::TextDisabled(core::ui::localization::tr("No matching categories"));
             ImGui::Separator();
             core::ui::toggle("Hide opened, collected and solved", m_hideCollected);
 
             ImGui::TableNextColumn();
-            ImGui::SeparatorText("Display");
+            ImGui::SeparatorText(core::ui::localization::tr("Display"));
             core::ui::sliderFloat("Max distance", m_maxDistance, 10.0f, 1000.0f, "%.0f m");
             core::ui::toggle("Names", m_showNames);
             core::ui::toggle("Distance", m_showDistance);
@@ -316,7 +317,7 @@ namespace cheat::features
                 if (labels)
                 {
                     const char* example =
-                        m_showNames ? (m_showDistance ? "Crate [12m]" : "Crate") : "[12m]";
+                        core::ui::localization::tr(m_showNames ? (m_showDistance ? "Crate [12m]" : "Crate") : "[12m]");
                     ImGui::PushFont(nullptr, fontSize);
                     markerLabel(list,
                                 m_boxes ? top : bottom - ImVec2(0, 12),
@@ -327,7 +328,7 @@ namespace cheat::features
                 }
             }
 
-            ImGui::SeparatorText("Monsters");
+            ImGui::SeparatorText(core::ui::localization::tr("Monsters"));
             core::ui::toggle("Overworld monsters", m_overworldMonsters);
             core::ui::toggle("Battle monsters", m_battleMonsters);
             static constexpr std::array<const char*, 3> tiers{
@@ -345,7 +346,7 @@ namespace cheat::features
             "In-game names loaded.",
             "Using internal names.",
         };
-        ImGui::TextDisabled("%s", states[static_cast<std::size_t>(m_names->state())]);
+        ImGui::TextDisabled("%s", core::ui::localization::tr(states[static_cast<std::size_t>(m_names->state())]));
     }
 
     void Esp::drawOverlay()

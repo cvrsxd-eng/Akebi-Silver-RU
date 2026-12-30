@@ -1,4 +1,5 @@
 #include "pch.h"
+#include "core/ui/localization.h"
 
 #include "core/ui/notify.h"
 
@@ -91,6 +92,7 @@ namespace core::ui::notify
         }
         if (layout.editing) toasts = {{Type::info, "Notifications", now}};
         if (toasts.empty()) return {};
+        for (auto& toast : toasts) toast.text = localization::tr(toast.text.c_str());
 
         const float fontSize = settings::notificationTextSize();
         const float width = ImMin(20.0f * fontSize, available.x);

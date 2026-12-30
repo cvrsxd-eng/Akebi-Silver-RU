@@ -1,4 +1,5 @@
 #include "pch.h"
+#include "core/ui/localization.h"
 
 #include "core/ui/widgets.h"
 
@@ -62,7 +63,8 @@ namespace core::ui
         float labelRowStart(const char* label)
         {
             ImGui::AlignTextToFramePadding();
-            ImGui::TextUnformatted(label, ImGui::FindRenderedTextEnd(label));
+            const char* display = localization::tr(label);
+            ImGui::TextUnformatted(display, ImGui::FindRenderedTextEnd(display));
             return ImGui::GetItemRectMin().x;
         }
 
@@ -70,7 +72,7 @@ namespace core::ui
         {
             if (!ImGui::BeginItemTooltip()) return;
             ImGui::PushTextWrapPos(ImGui::GetFontSize() * 30.0f);
-            ImGui::TextUnformatted(text);
+            ImGui::TextUnformatted(localization::tr(text));
             ImGui::PopTextWrapPos();
             ImGui::EndTooltip();
         }
@@ -131,11 +133,11 @@ namespace core::ui
         void hotkeyChipTooltip(const HotkeyChip& chip)
         {
             if (chip.capturing)
-                ImGui::SetItemTooltip("Press a key to bind\nEsc to cancel");
+                ImGui::SetItemTooltip(core::ui::localization::tr("Press a key to bind\nEsc to cancel"));
             else if (chip.keyName.empty())
-                ImGui::SetItemTooltip("Hotkey: none\nClick to bind");
+                ImGui::SetItemTooltip(core::ui::localization::tr("Hotkey: none\nClick to bind"));
             else
-                ImGui::SetItemTooltip("Hotkey: %s\nClick to rebind, right-click to clear",
+                ImGui::SetItemTooltip(core::ui::localization::tr("Hotkey: %s\nClick to rebind, right-click to clear"),
                                       chip.keyName.c_str());
         }
 
@@ -233,13 +235,14 @@ namespace core::ui
                 g.ActiveIdUsingNavDirMask |= (1 << ImGuiDir_Left) | (1 << ImGuiDir_Right);
             }
 
+            format = localization::tr(format);
             ImRect grabBb;
             const bool changed = ImGui::SliderBehavior(
                 sliderBb, id, type, value, &min, &max, format, ImGuiSliderFlags_None, &grabBb);
             if (changed) ImGui::MarkItemEdited(id);
 
             ImDrawList* drawList = window->DrawList;
-            ImGui::RenderText(bb.Min, label);
+            ImGui::RenderText(bb.Min, localization::tr(label));
 
             char valueText[64]{};
             const char* valueEnd =
@@ -445,7 +448,7 @@ namespace core::ui
                               {bb.Max.x, bb.GetCenter().y + size.y * 0.5f});
         drawSwitch(window->DrawList, switchBb, animate(id, *value ? 1.0f : 0.0f), hovered);
         ImGui::RenderNavCursor(bb, id);
-        ImGui::RenderText({bb.Min.x, bb.Min.y + style.FramePadding.y}, label);
+        ImGui::RenderText({bb.Min.x, bb.Min.y + style.FramePadding.y}, localization::tr(label));
         return pressed;
     }
 
@@ -509,12 +512,12 @@ namespace core::ui
         ImGui::SetNextItemWidth(comboWidth);
 
         bool changed = false;
-        if (ImGui::BeginCombo("##combo", preview))
+        if (ImGui::BeginCombo("##combo", localization::tr(preview)))
         {
             for (int i = 0; i < static_cast<int>(items.size()); ++i)
             {
                 const bool selected = i == current;
-                if (ImGui::Selectable(items[static_cast<std::size_t>(i)], selected))
+                if (ImGui::Selectable(localization::label(items[static_cast<std::size_t>(i)]).c_str(), selected))
                 {
                     field.set(i);
                     changed = true;
@@ -532,7 +535,7 @@ namespace core::ui
         const float start = ImGui::GetCursorPosX();
         const float available = ImGui::GetContentRegionAvail().x;
         const float height = ImGui::GetFrameHeight();
-        const float labelWidth = ImGui::CalcTextSize(label, nullptr, true).x;
+        const float labelWidth = ImGui::CalcTextSize(localization::tr(label), nullptr, true).x;
         const HotkeyChip chip = measureHotkeyChip(
             field, height, available - labelWidth - ImGui::GetStyle().ItemSpacing.x);
 
@@ -547,7 +550,7 @@ namespace core::ui
         ImGui::PushStyleColor(ImGuiCol_Button, theme::accentActive);
         ImGui::PushStyleColor(ImGuiCol_ButtonHovered, theme::accent);
         ImGui::PushStyleColor(ImGuiCol_ButtonActive, theme::accentDark);
-        const bool pressed = ImGui::Button(label, size);
+        const bool pressed = ImGui::Button(localization::label(label).c_str(), size);
         ImGui::PopStyleColor(3);
         return pressed;
     }
@@ -636,10 +639,11 @@ namespace core::ui
             {bb.Min.x + iconCenter - ImGui::CalcTextSize(icon).x * 0.5f, textY},
             theme::lerp(idle, danger ? theme::text : theme::accentHovered, danger ? h : t),
             icon);
+        const char* display = localization::tr(label);
         drawList->AddText({bb.Min.x + iconCenter + 26.0f, textY},
                           theme::lerp(idle, theme::text, ImMax(t, h)),
-                          label,
-                          ImGui::FindRenderedTextEnd(label));
+                          display,
+                          ImGui::FindRenderedTextEnd(display));
         if (badge > 0) drawNavBadge(drawList, bb, badge);
         return pressed;
     }
@@ -672,7 +676,7 @@ namespace core::ui
         ImGui::ItemSize(row);
         ImGui::PopStyleVar();
         panelEnabledMarker(row, enabledT);
-        panelHeader(row, title, enabled, isEnabled, hotkey, description);
+        panelHeader(row, localization::tr(title), enabled, isEnabled, hotkey, description);
         return true;
     }
 

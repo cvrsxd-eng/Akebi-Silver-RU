@@ -1,4 +1,5 @@
 #include "pch.h"
+#include "core/ui/localization.h"
 
 #include "cheat/features/world/game_speed.h"
 
@@ -25,7 +26,7 @@ namespace cheat::features
 
     std::string GameSpeed::statusText() const
     {
-        return std::format("Game Speed {:.2f}x", m_speed.get());
+        return core::ui::localization::format("Game Speed {:.2f}x", m_speed.get());
     }
 
     void GameSpeed::onTick(float)

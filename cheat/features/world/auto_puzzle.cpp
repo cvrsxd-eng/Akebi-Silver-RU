@@ -1,4 +1,5 @@
 #include "pch.h"
+#include "core/ui/localization.h"
 
 #include "cheat/features/world/auto_puzzle.h"
 
@@ -650,7 +651,7 @@ namespace cheat::features
     {
         const int code = m_code.load();
         if (code < 0) return;
-        const std::string text = std::format("Safe   {:04}", code);
+        const std::string text = core::ui::localization::format("Safe   {:04}", code);
         core::ui::overlay::banner(
             text.c_str(), 0.18f, static_cast<float>(std::clamp(m_safeTextSize.get(), 20, 64)));
     }

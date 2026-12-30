@@ -1,4 +1,5 @@
 #include "pch.h"
+#include "core/ui/localization.h"
 
 #include "cheat/features/world/loot_range.h"
 #include "cheat/features/register.h"
@@ -40,7 +41,7 @@ namespace cheat::features
     void LootRange::drawMenu()
     {
         core::ui::sliderFloat("Loot radius", m_meters, minMeters, maxMeters, "%.1f m");
-        if (isEnabled()) ImGui::TextDisabled("Ready loot in range: %d", m_count.load());
+        if (isEnabled()) ImGui::TextDisabled(core::ui::localization::tr("Ready loot in range: %d"), m_count.load());
     }
 
     bool LootRange::isCollectable(SDK::AInteractingActor* actor)

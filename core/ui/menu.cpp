@@ -1,4 +1,5 @@
 #include "pch.h"
+#include "core/ui/localization.h"
 
 #include "core/ui/menu.h"
 
@@ -33,7 +34,7 @@ namespace core::ui::menu
             explicit Layout(ImVec2 size)
                 : sidebarWidth(size.x < 900.0f ? 204.0f : 228.0f)
                 , headerHeight(size.y < 520.0f ? 68.0f : 76.0f)
-                , footerHeight(size.y < 520.0f ? 50.0f : 60.0f)
+                , footerHeight(size.y < 520.0f ? 82.0f : 90.0f)
                 , inset(size.x < 900.0f ? 20.0f : 28.0f)
                 , panelSpacing(size.y < 520.0f ? 12.0f : 16.0f)
             {
@@ -134,16 +135,31 @@ namespace core::ui::menu
             if (!key.empty() && height >= headerHeight + footerHeight)
             {
                 const std::string hint =
-                    std::format(ICON_FA_KEYBOARD "   {}   Toggle menu", key.toString());
+                    core::ui::localization::format(ICON_FA_KEYBOARD "   {}   Toggle menu", key.toString());
                 const float hintWidth = ImGui::CalcTextSize(hint.c_str()).x;
                 if (hintWidth < sidebarWidth - 16.0f)
                 {
                     ImGui::SetCursorPos(
                         {(sidebarWidth - hintWidth) * 0.5f,
-                         height - (footerHeight + ImGui::GetTextLineHeight()) * 0.5f});
+                         height - footerHeight + 8.0f});
                     ImGui::TextDisabled("%s", hint.c_str());
                 }
             }
+
+            // Keep the translation credit visible below the menu shortcut.
+            ImGui::PushFont(nullptr, theme::smallFontSize);
+            const float lineHeight = ImGui::GetTextLineHeight();
+            const float creditY = height - lineHeight * 2.0f - 13.0f;
+            const auto drawCreditLine = [&](const char* text, float y, ImU32 color)
+            {
+                const float width = ImGui::CalcTextSize(text).x;
+                ImGui::SetCursorPos({ImMax(8.0f, (sidebarWidth - width) * 0.5f), y});
+                ImGui::TextColored(ImGui::ColorConvertU32ToFloat4(color), "%s", text);
+            };
+            drawCreditLine(localization::tr("Russian translation:"), creditY, theme::textMuted);
+            drawCreditLine("github.com/cvrsxd-eng", creditY + lineHeight + 3.0f,
+                           theme::accentHovered);
+            ImGui::PopFont();
             ImGui::EndChild();
         }
 
@@ -180,7 +196,7 @@ namespace core::ui::menu
             const float width = ImGui::GetContentRegionAvail().x;
             ImGui::PushFont(theme::headingFont, theme::sectionFontSize);
             ImGui::SetCursorPos({inset, (headerHeight - ImGui::GetTextLineHeight()) * 0.5f});
-            ImGui::TextUnformatted(section.name.c_str());
+            ImGui::TextUnformatted(localization::tr(section.name.c_str()));
             ImGui::PopFont();
 
             const auto profile = config::activeProfile();
@@ -196,7 +212,7 @@ namespace core::ui::menu
                 for (std::size_t i = 0; i < sections.size(); ++i)
                     if (sections[i].id == settings::sectionId) g_section = i;
             }
-            ImGui::SetItemTooltip("Manage profiles (%s)", profile.c_str());
+            ImGui::SetItemTooltip(core::ui::localization::tr("Manage profiles (%s)"), profile.c_str());
 
             const ImVec2 headerEnd = ImGui::GetWindowPos() + ImVec2(0, headerHeight - 1.0f);
             ImGui::GetWindowDrawList()->AddLine(

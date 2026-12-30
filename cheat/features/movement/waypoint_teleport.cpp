@@ -1,4 +1,5 @@
 #include "pch.h"
+#include "core/ui/localization.h"
 
 #include "cheat/features/movement/waypoint_teleport.h"
 #include "cheat/features/register.h"
@@ -49,7 +50,7 @@ namespace cheat::features
     void WaypointTeleport::drawMenu()
     {
         if (core::ui::actionButton("Nearest waypoint", m_nearest)) request({});
-        if (ImGui::Button("List waypoints", {-FLT_MIN, 0.0f}))
+        if (ImGui::Button(core::ui::localization::label("List waypoints").c_str(), {-FLT_MIN, 0.0f}))
             core::features::post(
                 [this]
                 {
@@ -65,7 +66,7 @@ namespace cheat::features
         for (const auto& point : m_points)
         {
             ImGui::PushID(point.id);
-            const auto label = std::format("Waypoint {}   {:.0f} m", point.id, point.meters);
+            const auto label = core::ui::localization::format("Waypoint {}   {:.0f} m", point.id, point.meters);
             if (ImGui::Selectable(label.c_str())) request(point);
             ImGui::PopID();
         }

@@ -13,6 +13,11 @@
 
 [![Akebi Silver’s in-game demo screenshot](assets/menu-demo.png)](assets/menu-demo.png)
 
+## Credits
+
+- Original project: [Taiga74164/Akebi-Silver](https://github.com/Taiga74164/Akebi-Silver) and contributors.
+- Russian translation: [github.com/cvrsxd-eng](https://github.com/cvrsxd-eng).
+
 ## Getting started
 
 1. [Build the x64 DLL](#building-from-source) if you don't already have `akebi-silver.dll`.

@@ -15,6 +15,7 @@ namespace core::settings
     void registerFeatures();
 
     Hotkey menuKey();
+    bool russianLanguage();
     bool blockInput();
     bool menuLocked();
     ui::overlay::Positions overlayPositions();

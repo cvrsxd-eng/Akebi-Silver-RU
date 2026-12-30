@@ -1,4 +1,5 @@
 #include "pch.h"
+#include "core/ui/localization.h"
 
 #include "cheat/features/visual/uid_text.h"
 #include "cheat/features/register.h"
@@ -47,24 +48,24 @@ namespace cheat::features
     {
         auto text = m_text.get();
         const float clearWidth =
-            ImGui::CalcTextSize("Clear").x + 2 * ImGui::GetStyle().FramePadding.x;
+            ImGui::CalcTextSize(core::ui::localization::tr("Clear")).x + 2 * ImGui::GetStyle().FramePadding.x;
         ImGui::SetNextItemWidth(-clearWidth - ImGui::GetStyle().ItemSpacing.x);
-        if (ImGui::InputTextWithHint("##uid", "Custom text", &text)) m_text.set(text);
+        if (ImGui::InputTextWithHint("##uid", core::ui::localization::tr("Custom text"), &text)) m_text.set(text);
         ImGui::SameLine();
         ImGui::BeginDisabled(text.empty());
-        if (ImGui::Button("Clear")) m_text.set({});
+        if (ImGui::Button(core::ui::localization::label("Clear").c_str())) m_text.set({});
         ImGui::EndDisabled();
         if (text.empty() || !isEnabled()) return;
         switch (m_status.load())
         {
         case Status::failed:
-            ImGui::TextDisabled("UID unavailable. Retrying...");
+            ImGui::TextDisabled(core::ui::localization::tr("UID unavailable. Retrying..."));
             break;
         case Status::invalid:
-            ImGui::TextDisabled("Use valid text up to 1023 UTF-16 code units.");
+            ImGui::TextDisabled(core::ui::localization::tr("Use valid text up to 1023 UTF-16 code units."));
             break;
         case Status::waiting:
-            ImGui::TextDisabled("Waiting for the HUD...");
+            ImGui::TextDisabled(core::ui::localization::tr("Waiting for the HUD..."));
             break;
         default:
             break;
