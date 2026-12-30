@@ -32,10 +32,7 @@ jobs:
           if ($env:RELEASE_VERSION -notmatch '^v[0-9]+\.[0-9]+\.[0-9]+-ru(?:\.[0-9]+)?$') {
             throw "Expected a tag such as v1.0.1-ru or v1.0.1-ru.2"
           }
-          gh release view $env:RELEASE_VERSION --repo $env:GITHUB_REPOSITORY *> $null
-          if ($LASTEXITCODE -eq 0) {
-            throw "Release already exists. Choose a new version instead of overwriting it."
-          }
+          $response = Invoke-WebRequest -Uri "https://api.github.com/repos/$env:GITHUB_REPOSITORY/releases/tags/$env:RELEASE_VERSION" -Headers @{ Authorization = "Bearer $env:GH_TOKEN"; Accept = "application/vnd.github+json" } -SkipHttpErrorCheck; if ($response.StatusCode -eq 200) { throw "Release already exists. Choose a new version instead of overwriting it." }; if ($response.StatusCode -ne 404) { throw "Could not check for existing release: HTTP $($response.StatusCode)" }
 
       - name: Build Release x64
         shell: pwsh
