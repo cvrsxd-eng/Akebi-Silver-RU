@@ -48,18 +48,23 @@ jobs:
         run: |
           $dll = 'bin\Release-x64\akebi-silver.dll'
           if (!(Test-Path -LiteralPath $dll -PathType Leaf)) { throw "Build DLL not found" }
-          New-Item -ItemType Directory -Path 'release-package' | Out-Null
+          $url = 'https://github.com/Taiga74164/Akebi-Silver/releases/download/v1.0.1/Akebi-Silver-v1.0.1.zip'
+          $expectedHash = '67fb840f07c3deaceb59ddd395cad1ba6209bf868a48adade332efa36240c135'
+          Invoke-WebRequest -Uri $url -OutFile 'upstream.zip'
+          if ((Get-FileHash 'upstream.zip' -Algorithm SHA256).Hash -ne $expectedHash) {
+            throw "Unexpected upstream release checksum"
+          }
+          Expand-Archive -LiteralPath 'upstream.zip' -DestinationPath 'release-package'
           Copy-Item -LiteralPath $dll -Destination 'release-package\akebi-silver.dll'
-          Copy-Item -LiteralPath 'LICENSE' -Destination 'release-package\LICENSE'
-          Copy-Item -LiteralPath 'README-RU.md' -Destination 'release-package\README-RU.md'
           $zip = "Akebi-Silver-$($env:RELEASE_VERSION).zip"
           Compress-Archive -Path 'release-package\*' -DestinationPath $zip
           Add-Type -AssemblyName System.IO.Compression.FileSystem
           $a = [IO.Compression.ZipFile]::OpenRead((Resolve-Path -LiteralPath $zip).Path)
           try {
             $names = @($a.Entries | ForEach-Object FullName)
-            foreach ($required in @('akebi-silver.dll','LICENSE','README-RU.md')) {
-              if ($required -notin $names) { throw "Missing archive entry: $required" }
+            $expected = @('akebi-silver.dll','injector.exe','injector.ini')
+            if (Compare-Object $expected $names -CaseSensitive) {
+              throw "Unexpected archive contents: $names"
             }
           } finally { $a.Dispose() }
 
